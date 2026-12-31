@@ -1,0 +1,8 @@
+{
+  "name": "실시간 통역기",
+  "short_name": "통역기",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111"
+}
