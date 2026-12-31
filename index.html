@@ -50,6 +50,28 @@
       color: #4ade80;
       cursor: pointer;
     }
+    .speed-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+    #rateSlider {
+      flex: 1;
+      accent-color: #4ade80;
+    }
+    #rateValue {
+      min-width: 42px;
+      text-align: right;
+      font-weight: bold;
+      color: #4ade80;
+    }
     #toggleBtn {
       width: 100%;
       font-size: 20px;
@@ -136,7 +158,6 @@
 <body>
   <h1>실시간 통역기</h1>
 
-  <!-- 듣는 언어 / 번역할 언어 각각 선택 -->
   <div class="lang-picker">
     <div class="lang-box">
       <label for="fromLangSelect">듣는 언어</label>
@@ -165,6 +186,13 @@
     </div>
   </div>
 
+  <!-- 음성 속도 조절 슬라이더 -->
+  <div class="speed-box">
+    <label for="rateSlider">음성 속도</label>
+    <input id="rateSlider" type="range" min="0.7" max="1.5" step="0.1" value="1.0">
+    <span id="rateValue">1.0x</span>
+  </div>
+
   <button id="toggleBtn">통역 시작</button>
   <p id="status">대기 중</p>
   <p id="original">언어를 고르고 통역 시작을 눌러 보세요.</p>
@@ -177,12 +205,13 @@
   <div id="historyList"></div>
 
   <script>
-    // Cloudflare Workers 주소를 넣으면 Gemini API로 번역하고, 비워 두면 무료 테스트 API(MyMemory)를 사용해요
     const WORKER_URL = '';
 
     const fromLangSelect = document.getElementById('fromLangSelect');
     const toLangSelect = document.getElementById('toLangSelect');
     const swapBtn = document.getElementById('swapBtn');
+    const rateSlider = document.getElementById('rateSlider');
+    const rateValueEl = document.getElementById('rateValue');
     const toggleBtn = document.getElementById('toggleBtn');
     const statusEl = document.getElementById('status');
     const originalEl = document.getElementById('original');
@@ -196,9 +225,20 @@
     recognition.continuous = true;
 
     let isRunning = false;
+    let wakeLock = null; // 화면 꺼짐 방지 제어 변수
+
     const STORAGE_KEY = 'translator_history';
+    const RATE_KEY = 'translator_speech_rate';
     let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
-    // 음성 언어 코드(예: zh-CN, ja-JP)를 번역 API용 코드로 변환
-    function getApiCode(speechLang) {
-      return speechLang.startsWith('zh-') ? speechLang : speechLang.
+    // 저장된 음성 속도 불러오기
+    const savedRate = localStorage.getItem(RATE_KEY);
+    if (savedRate) {
+      rateSlider.value = savedRate;
+      rateValueEl.textContent = `${Number(savedRate).toFixed(1)}x`;
+    }
+
+    rateSlider.addEventListener('input', () => {
+      const rate = Number(rateSlider.value).toFixed(1);
+      rateValueEl.textContent = `${rate}x`;
+      localStorage.setItem(RATE_KEY, rate
