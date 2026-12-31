@@ -27,7 +27,7 @@
         radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.1), transparent 45%);
       display: flex;
       justify-content: center;
-      padding: 24px 18px 48px;
+      padding: 24px 18px 56px;
     }
 
     .app {
@@ -40,6 +40,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 18px;
+      gap: 8px;
     }
 
     .brand {
@@ -66,7 +67,6 @@
       letter-spacing: -0.3px;
     }
 
-    /* 상태 배지 */
     #status {
       display: inline-flex;
       align-items: center;
@@ -79,7 +79,7 @@
       color: #cbd5e1;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      max-width: 190px;
+      max-width: 185px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -111,7 +111,6 @@
       50% { transform: scale(1.3); opacity: 0.6; }
     }
 
-    /* 유리 카드 공통 */
     .glass-card {
       background: rgba(255, 255, 255, 0.05);
       backdrop-filter: blur(16px);
@@ -123,7 +122,6 @@
       margin-bottom: 14px;
     }
 
-    /* 언어 선택 */
     .lang-picker {
       display: flex;
       align-items: flex-end;
@@ -134,7 +132,8 @@
       flex: 1;
     }
 
-    .lang-box label {
+    .lang-box label,
+    .sub-label {
       display: block;
       font-size: 11px;
       font-weight: 600;
@@ -147,7 +146,7 @@
       width: 100%;
       font-size: 15px;
       font-weight: 600;
-      padding: 12px 10px;
+      padding: 11px 10px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background-color: rgba(15, 23, 42, 0.85);
@@ -156,8 +155,8 @@
     }
 
     #swapBtn {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       border: 1px solid rgba(74, 222, 128, 0.3);
       background: rgba(74, 222, 128, 0.1);
@@ -165,21 +164,51 @@
       font-size: 18px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease;
     }
 
     #swapBtn:active {
       transform: rotate(180deg) scale(0.94);
     }
 
-    /* 음성 속도 슬라이더 */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tone-box {
+      flex: 1;
+    }
+
+    #muteBtn {
+      margin-top: 16px;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #muteBtn.muted {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.4);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
     .speed-box {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 12px;
       font-size: 13px;
       color: #cbd5e1;
     }
@@ -198,26 +227,22 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 실시간 통역 자막 카드 */
     .stage-card {
-      min-height: 180px;
+      min-height: 168px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       text-align: center;
-      padding: 22px 18px;
-      position: relative;
-      overflow: hidden;
+      padding: 20px 16px;
     }
 
-    /* 음성 파형 바 */
     .wave {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      height: 28px;
-      margin-bottom: 14px;
+      height: 26px;
+      margin-bottom: 12px;
     }
 
     .wave span {
@@ -226,7 +251,6 @@
       border-radius: 999px;
       background: linear-gradient(180deg, #4ade80, #0064e0);
       opacity: 0.4;
-      transition: height 0.2s ease;
     }
 
     body.listening .wave span {
@@ -241,7 +265,7 @@
 
     @keyframes waveBounce {
       0%, 100% { height: 7px; }
-      50% { height: 26px; }
+      50% { height: 24px; }
     }
 
     #original {
@@ -254,29 +278,28 @@
     }
 
     #translated {
-      margin: 12px 0 0;
-      font-size: 26px;
+      margin: 10px 0 0;
+      font-size: 25px;
       font-weight: 800;
       line-height: 1.35;
       color: #f8fafc;
       letter-spacing: -0.4px;
-      min-height: 36px;
+      min-height: 34px;
       word-break: keep-all;
     }
 
-    /* 메인 버튼 */
     #toggleBtn {
       width: 100%;
       font-size: 18px;
       font-weight: 700;
-      padding: 16px;
+      padding: 15px;
       border: none;
       border-radius: 16px;
       color: #fff;
       cursor: pointer;
       background: linear-gradient(135deg, #0064e0, #10b981);
       box-shadow: 0 8px 24px rgba(0, 100, 224, 0.38);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      margin-bottom: 14px;
     }
 
     #toggleBtn:active {
@@ -294,12 +317,83 @@
       cursor: not-allowed;
     }
 
+    /* 자주 쓰는 문장 */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin: 0 0 10px;
+    }
+
+    .phrase-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .phrase-chip {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .phrase-chip button.say-btn {
+      background: none;
+      border: none;
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 10px 7px 12px;
+      cursor: pointer;
+    }
+
+    .phrase-chip button.del-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      padding: 7px 10px 7px 2px;
+      cursor: pointer;
+    }
+
+    .phrase-add {
+      display: flex;
+      gap: 8px;
+    }
+
+    #phraseInput {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #addPhraseBtn {
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(74, 222, 128, 0.2);
+      color: #86efac;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* 대화 기록 */
     .history-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 26px 4px 10px;
+      margin: 22px 4px 10px;
+      gap: 8px;
     }
 
     .history-header h2 {
@@ -307,17 +401,21 @@
       font-weight: 700;
       margin: 0;
       color: #cbd5e1;
-      letter-spacing: 0.2px;
     }
 
-    #clearHistoryBtn {
+    .history-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.05);
-      color: #94a3b8;
+      color: #cbd5e1;
       cursor: pointer;
     }
 
@@ -336,11 +434,34 @@
       text-align: left;
     }
 
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
     .history-meta {
       font-size: 11px;
       color: #94a3b8;
-      margin-bottom: 5px;
       font-weight: 600;
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-btn {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      cursor: pointer;
     }
 
     .history-orig {
@@ -357,10 +478,9 @@
       line-height: 1.4;
     }
 
-    /* 에러 안내 배너 */
     .error-text {
       color: #fca5a5 !important;
-      font-size: 13px !important;
+      font-size: 12px !important;
       white-space: normal !important;
       text-align: left;
       max-width: none !important;
@@ -406,6 +526,18 @@
         </div>
       </div>
 
+      <div class="controls-row">
+        <div class="tone-box">
+          <label class="sub-label" for="toneSelect">말투·상황 (Gemini 연동 시)</label>
+          <select id="toneSelect">
+            <option value="정중한 존댓말">정중한 존댓말</option>
+            <option value="자연스러운 일상 반말">일상 반말</option>
+            <option value="여행·식당에서 쓰는 짧고 자연스러운 표현">여행·식당</option>
+          </select>
+        </div>
+        <button id="muteBtn">🔊 음성 켜짐</button>
+      </div>
+
       <div class="speed-box">
         <label for="rateSlider">음성 속도</label>
         <input id="rateSlider" type="range" min="0.7" max="1.5" step="0.1" value="1.0">
@@ -423,9 +555,22 @@
 
     <button id="toggleBtn">통역 시작</button>
 
+    <!-- 자주 쓰는 문장 (퀵 버튼) -->
+    <div class="glass-card">
+      <p class="section-title">자주 쓰는 문장 (누르면 번역 후 말하기)</p>
+      <div id="phraseList" class="phrase-list"></div>
+      <div class="phrase-add">
+        <input id="phraseInput" type="text" placeholder="새 문장 추가 (예: 물 좀 주세요)">
+        <button id="addPhraseBtn">추가</button>
+      </div>
+    </div>
+
     <div class="history-header">
       <h2>대화 기록</h2>
-      <button id="clearHistoryBtn">지우기</button>
+      <div class="history-actions">
+        <button id="exportHistoryBtn" class="mini-btn">저장(.txt)</button>
+        <button id="clearHistoryBtn" class="mini-btn">지우기</button>
+      </div>
     </div>
     <div id="historyList"></div>
   </div>
@@ -436,13 +581,19 @@
     const fromLangSelect = document.getElementById('fromLangSelect');
     const toLangSelect = document.getElementById('toLangSelect');
     const swapBtn = document.getElementById('swapBtn');
+    const toneSelect = document.getElementById('toneSelect');
+    const muteBtn = document.getElementById('muteBtn');
     const rateSlider = document.getElementById('rateSlider');
     const rateValueEl = document.getElementById('rateValue');
     const toggleBtn = document.getElementById('toggleBtn');
     const statusEl = document.getElementById('status');
     const originalEl = document.getElementById('original');
     const translatedEl = document.getElementById('translated');
+    const phraseListEl = document.getElementById('phraseList');
+    const phraseInput = document.getElementById('phraseInput');
+    const addPhraseBtn = document.getElementById('addPhraseBtn');
     const historyListEl = document.getElementById('historyList');
+    const exportHistoryBtn = document.getElementById('exportHistoryBtn');
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -464,17 +615,39 @@
     }
 
     let isRunning = false;
+    let isSpeaking = false; // 에코 방지용 상태 변수
     let wakeLock = null;
 
     const STORAGE_KEY = 'translator_history';
     const RATE_KEY = 'translator_speech_rate';
-    let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const TONE_KEY = 'translator_tone';
+    const MUTE_KEY = 'translator_muted';
+    const PHRASE_KEY = 'translator_quick_phrases';
 
+    let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let quickPhrases = JSON.parse(
+      localStorage.getItem(PHRASE_KEY) ||
+      '["계산서 주세요", "화장실이 어디예요?", "이거 얼마예요?"]'
+    );
+    let isMuted = localStorage.getItem(MUTE_KEY) === 'true';
+
+    // 저장된 설정 복원
     const savedRate = localStorage.getItem(RATE_KEY);
     if (savedRate) {
       rateSlider.value = savedRate;
       rateValueEl.textContent = `${Number(savedRate).toFixed(1)}x`;
     }
+
+    const savedTone = localStorage.getItem(TONE_KEY);
+    if (savedTone) {
+      toneSelect.value = savedTone;
+    }
+
+    function updateMuteUI() {
+      muteBtn.textContent = isMuted ? '🔇 무음 자막' : '🔊 음성 켜짐';
+      muteBtn.classList.toggle('muted', isMuted);
+    }
+    updateMuteUI();
 
     rateSlider.addEventListener('input', () => {
       const rate = Number(rateSlider.value).toFixed(1);
@@ -482,20 +655,30 @@
       localStorage.setItem(RATE_KEY, rate);
     });
 
+    toneSelect.addEventListener('change', () => {
+      localStorage.setItem(TONE_KEY, toneSelect.value);
+    });
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      localStorage.setItem(MUTE_KEY, String(isMuted));
+      updateMuteUI();
+      if (isMuted) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+      }
+    });
+
     async function requestWakeLock() {
       if (!('wakeLock' in navigator)) return;
       try {
         wakeLock = await navigator.wakeLock.request('screen');
-      } catch (err) {
-        console.log('Wake Lock 요청 실패:', err);
-      }
+      } catch (err) {}
     }
 
     async function releaseWakeLock() {
       if (wakeLock) {
-        try {
-          await wakeLock.release();
-        } catch (err) {}
+        try { await wakeLock.release(); } catch (err) {}
         wakeLock = null;
       }
     }
@@ -514,13 +697,19 @@
       return selectEl.options[selectEl.selectedIndex].text;
     }
 
+    function safeStartRecognition() {
+      if (!recognition || !isRunning || isSpeaking) return;
+      try {
+        recognition.lang = fromLangSelect.value;
+        recognition.start();
+      } catch (err) {}
+    }
+
     function applySettings() {
       if (!recognition) return;
       recognition.lang = fromLangSelect.value;
-      if (isRunning) {
-        try {
-          recognition.stop();
-        } catch (err) {}
+      if (isRunning && !isSpeaking) {
+        try { recognition.stop(); } catch (err) {}
       }
     }
 
@@ -542,7 +731,6 @@
       if (!isRunning) {
         isRunning = true;
         recognition.lang = fromLangSelect.value;
-
         try {
           recognition.start();
           document.body.classList.add('listening');
@@ -557,10 +745,9 @@
         }
       } else {
         isRunning = false;
+        isSpeaking = false;
         document.body.classList.remove('listening');
-        try {
-          recognition.stop();
-        } catch (err) {}
+        try { recognition.stop(); } catch (err) {}
         window.speechSynthesis.cancel();
         releaseWakeLock();
         toggleBtn.textContent = '통역 시작';
@@ -571,6 +758,8 @@
 
     if (recognition) {
       recognition.addEventListener('result', async (event) => {
+        if (isSpeaking) return; // 에코 차단: 말하는 중 들어온 소리는 무시
+
         const result = event.results[event.resultIndex];
         const text = result[0].transcript;
         originalEl.textContent = text;
@@ -585,7 +774,7 @@
             const translated = await translateText(text, getApiCode(fromSpeech), getApiCode(toSpeech));
             translatedEl.textContent = translated;
             speakText(translated, toSpeech);
-            addHistoryItem(text, translated, label);
+            addHistoryItem(text, translated, label, toSpeech);
           } catch (err) {
             translatedEl.textContent = `번역 오류: ${err.message}`;
           }
@@ -599,18 +788,16 @@
           toggleBtn.textContent = '통역 시작';
           toggleBtn.classList.remove('active');
           setStatus('마이크 권한을 허용해 주세요.', true);
-        } else if (event.error === 'no-speech') {
-          setStatus('계속 듣는 중');
+        } else if (event.error === 'no-speech' || event.error === 'aborted') {
+          // 무음이나 에코 차단으로 멈춘 경우는 오류로 표시하지 않음
         } else {
           setStatus(`오류: ${event.error}`, true);
         }
       });
 
       recognition.addEventListener('end', () => {
-        if (isRunning) {
-          try {
-            recognition.start();
-          } catch (err) {}
+        if (isRunning && !isSpeaking) {
+          safeStartRecognition();
         }
       });
     }
@@ -622,7 +809,12 @@
         const response = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, fromCode, toCode }),
+          body: JSON.stringify({
+            text,
+            fromCode,
+            toCode,
+            tone: toneSelect.value
+          }),
         });
         const data = await response.json();
         return data.translatedText;
@@ -634,21 +826,127 @@
       }
     }
 
+    // 에코 차단 기능이 포함된 음성 출력
     function speakText(text, speakLang) {
+      if (isMuted || !text) return;
+
       window.speechSynthesis.cancel();
+      isSpeaking = true;
+
+      // 읽는 동안 마이크 잠시 중지
+      if (recognition && isRunning) {
+        try { recognition.stop(); } catch (err) {}
+        setStatus('번역 음성 재생 중');
+      }
+
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = speakLang;
       utterance.rate = Number(rateSlider.value);
+
+      const resumeListening = () => {
+        isSpeaking = false;
+        if (isRunning) {
+          setStatus(`${getLangName(fromLangSelect)} 듣는 중`);
+          // 아주 짧은 여유(200ms) 후 마이크 재시작
+          setTimeout(safeStartRecognition, 200);
+        }
+      };
+
+      utterance.onend = resumeListening;
+      utterance.onerror = resumeListening;
       window.speechSynthesis.speak(utterance);
     }
 
+    // 자주 쓰는 문장 렌더링 & 추가/삭제
+    function renderQuickPhrases() {
+      phraseListEl.innerHTML = '';
+      quickPhrases.forEach((phrase, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'phrase-chip';
+
+        const sayBtn = document.createElement('button');
+        sayBtn.className = 'say-btn';
+        sayBtn.textContent = phrase;
+        sayBtn.addEventListener('click', async () => {
+          const toSpeech = toLangSelect.value;
+          const label = `퀵 문장 → ${getLangName(toLangSelect)}`;
+          originalEl.textContent = phrase;
+          translatedEl.textContent = '번역 중...';
+          try {
+            const translated = await translateText(phrase, 'ko', getApiCode(toSpeech));
+            translatedEl.textContent = translated;
+            speakText(translated, toSpeech);
+            addHistoryItem(phrase, translated, label, toSpeech);
+          } catch (err) {
+            translatedEl.textContent = `번역 오류: ${err.message}`;
+          }
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.textContent = '×';
+        delBtn.title = '삭제';
+        delBtn.addEventListener('click', () => {
+          quickPhrases.splice(index, 1);
+          localStorage.setItem(PHRASE_KEY, JSON.stringify(quickPhrases));
+          renderQuickPhrases();
+        });
+
+        chip.append(sayBtn, delBtn);
+        phraseListEl.appendChild(chip);
+      });
+    }
+
+    addPhraseBtn.addEventListener('click', () => {
+      const val = phraseInput.value.trim();
+      if (!val) return;
+      quickPhrases.push(val);
+      localStorage.setItem(PHRASE_KEY, JSON.stringify(quickPhrases));
+      phraseInput.value = '';
+      renderQuickPhrases();
+    });
+
+    phraseInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addPhraseBtn.click();
+    });
+
+    // 대화 기록 카드 (다시 듣기 + 복사 버튼 포함)
     function renderHistoryItem(entry) {
       const item = document.createElement('div');
       item.className = 'history-item';
 
+      const top = document.createElement('div');
+      top.className = 'history-top';
+
       const meta = document.createElement('div');
       meta.className = 'history-meta';
       meta.textContent = `${entry.label} · ${entry.time}`;
+
+      const cardBtns = document.createElement('div');
+      cardBtns.className = 'card-btns';
+
+      const replayBtn = document.createElement('button');
+      replayBtn.className = 'card-btn';
+      replayBtn.textContent = '🔊 듣기';
+      replayBtn.addEventListener('click', () => {
+        speakText(entry.translated, entry.toSpeech || toLangSelect.value);
+      });
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'card-btn';
+      copyBtn.textContent = '📋 복사';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(entry.translated);
+          copyBtn.textContent = '✅ 복사됨';
+          setTimeout(() => { copyBtn.textContent = '📋 복사'; }, 1200);
+        } catch (err) {
+          copyBtn.textContent = '복사 실패';
+        }
+      });
+
+      cardBtns.append(replayBtn, copyBtn);
+      top.append(meta, cardBtns);
 
       const origDiv = document.createElement('div');
       origDiv.className = 'history-orig';
@@ -658,15 +956,16 @@
       transDiv.className = 'history-trans';
       transDiv.textContent = entry.translated;
 
-      item.append(meta, origDiv, transDiv);
+      item.append(top, origDiv, transDiv);
       historyListEl.prepend(item);
     }
 
-    function addHistoryItem(original, translated, label) {
+    function addHistoryItem(original, translated, label, toSpeech) {
       const entry = {
         original,
         translated,
         label,
+        toSpeech,
         time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
       };
       historyItems.push(entry);
@@ -674,12 +973,32 @@
       renderHistoryItem(entry);
     }
 
+    // 대화 기록 텍스트(.txt) 저장
+    exportHistoryBtn.addEventListener('click', () => {
+      if (historyItems.length === 0) {
+        alert('저장할 대화 기록이 아직 없어요.');
+        return;
+      }
+      const lines = historyItems.map(
+        (e) => `[${e.time}] ${e.label}\n원문: ${e.original}\n번역: ${e.translated}\n`
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `translation-history-${today}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
     clearHistoryBtn.addEventListener('click', () => {
       historyItems = [];
       localStorage.removeItem(STORAGE_KEY);
       historyListEl.innerHTML = '';
     });
 
+    renderQuickPhrases();
     historyItems.forEach(renderHistoryItem);
   </script>
 </body>
