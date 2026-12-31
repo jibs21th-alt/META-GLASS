@@ -10,9 +10,48 @@
       color: #fff;
       font-family: sans-serif;
       text-align: center;
-      padding: 40px 20px;
+      padding: 28px 20px;
+      max-width: 500px;
+      margin: 0 auto;
     }
-    button {
+    .lang-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .lang-box {
+      flex: 1;
+      text-align: left;
+    }
+    .lang-box label {
+      display: block;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 4px;
+      padding-left: 4px;
+    }
+    select {
+      width: 100%;
+      font-size: 16px;
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      background-color: #222;
+      color: #fff;
+    }
+    #swapBtn {
+      margin-top: 18px;
+      font-size: 20px;
+      padding: 10px 14px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background-color: #222;
+      color: #4ade80;
+      cursor: pointer;
+    }
+    #toggleBtn {
+      width: 100%;
       font-size: 20px;
       padding: 15px 30px;
       border: none;
@@ -21,102 +60,145 @@
       color: white;
       cursor: pointer;
     }
-    button.active {
-      background-color: #dc2626; /* 동작 중일 땐 빨간색 */
+    #toggleBtn.active {
+      background-color: #dc2626;
     }
     #status {
-      margin-top: 16px;
-      font-size: 16px;
+      margin-top: 14px;
+      font-size: 15px;
       color: #9ca3af;
     }
     #original {
-      margin-top: 30px;
-      font-size: 22px;
+      margin-top: 24px;
+      font-size: 20px;
       color: #bbb;
-      min-height: 40px;
+      min-height: 36px;
     }
     #translated {
-      margin-top: 15px;
-      font-size: 30px;
+      margin-top: 12px;
+      font-size: 28px;
       color: #4ade80;
       font-weight: bold;
-      min-height: 60px;
+      min-height: 52px;
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #333;
+    }
+    .history-header h2 {
+      font-size: 16px;
+      margin: 0;
+      color: #e5e7eb;
+    }
+    #clearHistoryBtn {
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 1px solid #444;
+      border-radius: 8px;
+      background-color: #222;
+      color: #ccc;
+      cursor: pointer;
+    }
+    #historyList {
+      text-align: left;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-item {
+      background-color: #1f2937;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border-left: 4px solid #4ade80;
+    }
+    .history-meta {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    .history-orig {
+      font-size: 14px;
+      color: #d1d5db;
+    }
+    .history-trans {
+      font-size: 17px;
+      color: #fff;
+      font-weight: bold;
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
-  <h1>실시간 통역기 (4단계)</h1>
+  <h1>실시간 통역기</h1>
+
+  <!-- 듣는 언어 / 번역할 언어 각각 선택 -->
+  <div class="lang-picker">
+    <div class="lang-box">
+      <label for="fromLangSelect">듣는 언어</label>
+      <select id="fromLangSelect">
+        <option value="en-US" selected>영어</option>
+        <option value="ko-KR">한국어</option>
+        <option value="ja-JP">일본어</option>
+        <option value="zh-CN">중국어(간체)</option>
+        <option value="zh-TW">중국어(번체)</option>
+        <option value="es-ES">스페인어</option>
+      </select>
+    </div>
+
+    <button id="swapBtn" title="언어 바꾸기">⇄</button>
+
+    <div class="lang-box">
+      <label for="toLangSelect">번역할 언어</label>
+      <select id="toLangSelect">
+        <option value="ko-KR" selected>한국어</option>
+        <option value="en-US">영어</option>
+        <option value="ja-JP">일본어</option>
+        <option value="zh-CN">중국어(간체)</option>
+        <option value="zh-TW">중국어(번체)</option>
+        <option value="es-ES">스페인어</option>
+      </select>
+    </div>
+  </div>
+
   <button id="toggleBtn">통역 시작</button>
   <p id="status">대기 중</p>
-  <p id="original">버튼을 누르고 영어로 말해 보세요.</p>
-  <p id="translated">번역 결과가 여기에 나와요.</p>
+  <p id="original">언어를 고르고 통역 시작을 눌러 보세요.</p>
+  <p id="translated"></p>
+
+  <div class="history-header">
+    <h2>대화 기록</h2>
+    <button id="clearHistoryBtn">지우기</button>
+  </div>
+  <div id="historyList"></div>
 
   <script>
+    // Cloudflare Workers 주소를 넣으면 Gemini API로 번역하고, 비워 두면 무료 테스트 API(MyMemory)를 사용해요
+    const WORKER_URL = '';
+
+    const fromLangSelect = document.getElementById('fromLangSelect');
+    const toLangSelect = document.getElementById('toLangSelect');
+    const swapBtn = document.getElementById('swapBtn');
     const toggleBtn = document.getElementById('toggleBtn');
     const statusEl = document.getElementById('status');
     const originalEl = document.getElementById('original');
     const translatedEl = document.getElementById('translated');
+    const historyListEl = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-US';
     recognition.interimResults = true;
-    recognition.continuous = true; // 여러 문장을 계속 듣기
+    recognition.continuous = true;
 
-    let isRunning = false; // 현재 통역 중인지 기억하는 상태 변수
+    let isRunning = false;
+    const STORAGE_KEY = 'translator_history';
+    let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
-    toggleBtn.addEventListener('click', () => {
-      if (!isRunning) {
-        isRunning = true;
-        recognition.start();
-        toggleBtn.textContent = '통역 중지';
-        toggleBtn.classList.add('active');
-        statusEl.textContent = '실시간으로 듣고 있어요...';
-      } else {
-        isRunning = false;
-        recognition.stop();
-        window.speechSynthesis.cancel();
-        toggleBtn.textContent = '통역 시작';
-        toggleBtn.classList.remove('active');
-        statusEl.textContent = '대기 중';
-      }
-    });
-
-    recognition.addEventListener('result', async (event) => {
-      // 연속 모드에서는 가장 최근 문장(event.resultIndex)을 가져와야 함
-      const result = event.results[event.resultIndex];
-      const text = result[0].transcript;
-      originalEl.textContent = text;
-
-      if (result.isFinal) {
-        translatedEl.textContent = '번역 중...';
-        const korean = await translateText(text);
-        translatedEl.textContent = korean;
-        speakKorean(korean);
-      }
-    });
-
-    // 조용할 때 브라우저가 인식을 자동으로 꺼도 다시 켜 주기
-    recognition.addEventListener('end', () => {
-      if (isRunning) {
-        recognition.start();
-      }
-    });
-
-    async function translateText(text) {
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ko`;
-      const response = await fetch(url);
-      const data = await response.json();
-      return data.responseData.translatedText;
-    }
-
-    function speakKorean(text) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ko-KR';
-      utterance.rate = 1.0;
-      window.speechSynthesis.speak(utterance);
-    }
-  </script>
-</body>
-</html>
+    // 음성 언어 코드(예: zh-CN, ja-JP)를 번역 API용 코드로 변환
+    function getApiCode(speechLang) {
+      return speechLang.startsWith('zh-') ? speechLang : speechLang.
