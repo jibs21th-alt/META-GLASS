@@ -190,4 +190,270 @@
         <option value="zh-CN">중국어(간체)</option>
         <option value="zh-TW">중국어(번체)</option>
         <option value="es-ES">스페인어</option>
-      
+      </select>
+    </div>
+  </div>
+
+  <div class="speed-box">
+    <label for="rateSlider">음성 속도</label>
+    <input id="rateSlider" type="range" min="0.7" max="1.5" step="0.1" value="1.0">
+    <span id="rateValue">1.0x</span>
+  </div>
+
+  <button id="toggleBtn">통역 시작</button>
+  <p id="status">대기 중</p>
+  <p id="original">언어를 고르고 통역 시작을 눌러 보세요.</p>
+  <p id="translated"></p>
+
+  <div class="history-header">
+    <h2>대화 기록</h2>
+    <button id="clearHistoryBtn">지우기</button>
+  </div>
+  <div id="historyList"></div>
+
+  <script>
+    // Cloudflare Workers 주소를 넣으면 Gemini API로 번역하고, 비워 두면 무료 테스트 API(MyMemory)를 사용해요
+    const WORKER_URL = '';
+
+    const fromLangSelect = document.getElementById('fromLangSelect');
+    const toLangSelect = document.getElementById('toLangSelect');
+    const swapBtn = document.getElementById('swapBtn');
+    const rateSlider = document.getElementById('rateSlider');
+    const rateValueEl = document.getElementById('rateValue');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const statusEl = document.getElementById('status');
+    const originalEl = document.getElementById('original');
+    const translatedEl = document.getElementById('translated');
+    const historyListEl = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      statusEl.textContent = '⚠️ 이 브라우저는 음성 인식을 지원하지 않아요. Chrome 또는 Safari로 열어 주세요.';
+      toggleBtn.disabled = true;
+    }
+
+    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+    if (recognition) {
+      recognition.interimResults = true;
+      recognition.continuous = true;
+    }
+
+    let isRunning = false;
+    let wakeLock = null;
+
+    const STORAGE_KEY = 'translator_history';
+    const RATE_KEY = 'translator_speech_rate';
+    let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const savedRate = localStorage.getItem(RATE_KEY);
+    if (savedRate) {
+      rateSlider.value = savedRate;
+      rateValueEl.textContent = `${Number(savedRate).toFixed(1)}x`;
+    }
+
+    rateSlider.addEventListener('input', () => {
+      const rate = Number(rateSlider.value).toFixed(1);
+      rateValueEl.textContent = `${rate}x`;
+      localStorage.setItem(RATE_KEY, rate);
+    });
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+      } catch (err) {
+        console.log('Wake Lock 요청 실패:', err);
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLock) {
+        try {
+          await wakeLock.release();
+        } catch (err) {}
+        wakeLock = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isRunning) {
+        requestWakeLock();
+      }
+    });
+
+    function getApiCode(speechLang) {
+      return speechLang.startsWith('zh-') ? speechLang : speechLang.split('-')[0];
+    }
+
+    function getLangName(selectEl) {
+      return selectEl.options[selectEl.selectedIndex].text;
+    }
+
+    function applySettings() {
+      if (!recognition) return;
+      recognition.lang = fromLangSelect.value;
+      if (isRunning) {
+        try {
+          recognition.stop();
+        } catch (err) {}
+      }
+    }
+
+    fromLangSelect.addEventListener('change', applySettings);
+
+    swapBtn.addEventListener('click', () => {
+      const temp = fromLangSelect.value;
+      fromLangSelect.value = toLangSelect.value;
+      toLangSelect.value = temp;
+      applySettings();
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      if (!recognition) {
+        statusEl.textContent = '⚠️ 음성 인식을 지원하지 않는 브라우저예요.';
+        return;
+      }
+
+      if (!isRunning) {
+        isRunning = true;
+        recognition.lang = fromLangSelect.value;
+
+        try {
+          recognition.start();
+          toggleBtn.textContent = '통역 중지';
+          toggleBtn.classList.add('active');
+          statusEl.textContent = `${getLangName(fromLangSelect)} 듣는 중...`;
+          requestWakeLock();
+        } catch (err) {
+          isRunning = false;
+          statusEl.textContent = `⚠️ 시작 오류: ${err.message}`;
+        }
+      } else {
+        isRunning = false;
+        try {
+          recognition.stop();
+        } catch (err) {}
+        window.speechSynthesis.cancel();
+        releaseWakeLock();
+        toggleBtn.textContent = '통역 시작';
+        toggleBtn.classList.remove('active');
+        statusEl.textContent = '대기 중';
+      }
+    });
+
+    if (recognition) {
+      recognition.addEventListener('result', async (event) => {
+        const result = event.results[event.resultIndex];
+        const text = result[0].transcript;
+        originalEl.textContent = text;
+
+        if (result.isFinal) {
+          const fromSpeech = fromLangSelect.value;
+          const toSpeech = toLangSelect.value;
+          const label = `${getLangName(fromLangSelect)} → ${getLangName(toLangSelect)}`;
+
+          translatedEl.textContent = '번역 중...';
+          try {
+            const translated = await translateText(text, getApiCode(fromSpeech), getApiCode(toSpeech));
+            translatedEl.textContent = translated;
+            speakText(translated, toSpeech);
+            addHistoryItem(text, translated, label);
+          } catch (err) {
+            translatedEl.textContent = `번역 오류: ${err.message}`;
+          }
+        }
+      });
+
+      recognition.addEventListener('error', (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          isRunning = false;
+          toggleBtn.textContent = '통역 시작';
+          toggleBtn.classList.remove('active');
+          statusEl.textContent = '⚠️ 마이크 권한이 거부되었어요. 브라우저 설정에서 마이크를 허용해 주세요.';
+        } else if (event.error === 'no-speech') {
+          statusEl.textContent = '음성이 안 들려요. 계속 듣고 있어요...';
+        } else {
+          statusEl.textContent = `⚠️ 음성 인식 오류: ${event.error}`;
+        }
+      });
+
+      recognition.addEventListener('end', () => {
+        if (isRunning) {
+          try {
+            recognition.start();
+          } catch (err) {}
+        }
+      });
+    }
+
+    async function translateText(text, fromCode, toCode) {
+      if (fromCode === toCode) return text;
+
+      if (WORKER_URL) {
+        const response = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, fromCode, toCode }),
+        });
+        const data = await response.json();
+        return data.translatedText;
+      } else {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${fromCode}|${toCode}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        return data.responseData.translatedText;
+      }
+    }
+
+    function speakText(text, speakLang) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = speakLang;
+      utterance.rate = Number(rateSlider.value);
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderHistoryItem(entry) {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'history-meta';
+      meta.textContent = `${entry.label} · ${entry.time}`;
+
+      const origDiv = document.createElement('div');
+      origDiv.className = 'history-orig';
+      origDiv.textContent = entry.original;
+
+      const transDiv = document.createElement('div');
+      transDiv.className = 'history-trans';
+      transDiv.textContent = entry.translated;
+
+      item.append(meta, origDiv, transDiv);
+      historyListEl.prepend(item);
+    }
+
+    function addHistoryItem(original, translated, label) {
+      const entry = {
+        original,
+        translated,
+        label,
+        time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+      };
+      historyItems.push(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems));
+      renderHistoryItem(entry);
+    }
+
+    clearHistoryBtn.addEventListener('click', () => {
+      historyItems = [];
+      localStorage.removeItem(STORAGE_KEY);
+      historyListEl.innerHTML = '';
+    });
+
+    historyItems.forEach(renderHistoryItem);
+  </script>
+</body>
+</html>
