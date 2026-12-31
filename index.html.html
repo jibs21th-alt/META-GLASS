@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>내 첫 통역기</title>
+  <style>
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    button {
+      font-size: 20px;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 12px;
+      background-color: #0064e0;
+      color: white;
+      cursor: pointer;
+    }
+    button.active {
+      background-color: #dc2626; /* 동작 중일 땐 빨간색 */
+    }
+    #status {
+      margin-top: 16px;
+      font-size: 16px;
+      color: #9ca3af;
+    }
+    #original {
+      margin-top: 30px;
+      font-size: 22px;
+      color: #bbb;
+      min-height: 40px;
+    }
+    #translated {
+      margin-top: 15px;
+      font-size: 30px;
+      color: #4ade80;
+      font-weight: bold;
+      min-height: 60px;
+    }
+  </style>
+</head>
+<body>
+  <h1>실시간 통역기 (4단계)</h1>
+  <button id="toggleBtn">통역 시작</button>
+  <p id="status">대기 중</p>
+  <p id="original">버튼을 누르고 영어로 말해 보세요.</p>
+  <p id="translated">번역 결과가 여기에 나와요.</p>
+
+  <script>
+    const toggleBtn = document.getElementById('toggleBtn');
+    const statusEl = document.getElementById('status');
+    const originalEl = document.getElementById('original');
+    const translatedEl = document.getElementById('translated');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = true; // 여러 문장을 계속 듣기
+
+    let isRunning = false; // 현재 통역 중인지 기억하는 상태 변수
+
+    toggleBtn.addEventListener('click', () => {
+      if (!isRunning) {
+        isRunning = true;
+        recognition.start();
+        toggleBtn.textContent = '통역 중지';
+        toggleBtn.classList.add('active');
+        statusEl.textContent = '실시간으로 듣고 있어요...';
+      } else {
+        isRunning = false;
+        recognition.stop();
+        window.speechSynthesis.cancel();
+        toggleBtn.textContent = '통역 시작';
+        toggleBtn.classList.remove('active');
+        statusEl.textContent = '대기 중';
+      }
+    });
+
+    recognition.addEventListener('result', async (event) => {
+      // 연속 모드에서는 가장 최근 문장(event.resultIndex)을 가져와야 함
+      const result = event.results[event.resultIndex];
+      const text = result[0].transcript;
+      originalEl.textContent = text;
+
+      if (result.isFinal) {
+        translatedEl.textContent = '번역 중...';
+        const korean = await translateText(text);
+        translatedEl.textContent = korean;
+        speakKorean(korean);
+      }
+    });
+
+    // 조용할 때 브라우저가 인식을 자동으로 꺼도 다시 켜 주기
+    recognition.addEventListener('end', () => {
+      if (isRunning) {
+        recognition.start();
+      }
+    });
+
+    async function translateText(text) {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ko`;
+      const response = await fetch(url);
+      const data = await response.json();
+      return data.responseData.translatedText;
+    }
+
+    function speakKorean(text) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ko-KR';
+      utterance.rate = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
