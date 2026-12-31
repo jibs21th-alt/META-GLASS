@@ -89,6 +89,10 @@
     #toggleBtn.active {
       background-color: #dc2626;
     }
+    #toggleBtn:disabled {
+      background-color: #444;
+      cursor: not-allowed;
+    }
     #status {
       margin-top: 14px;
       font-size: 15px;
@@ -186,63 +190,4 @@
         <option value="zh-CN">중국어(간체)</option>
         <option value="zh-TW">중국어(번체)</option>
         <option value="es-ES">스페인어</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- 음성 속도 조절 슬라이더 -->
-  <div class="speed-box">
-    <label for="rateSlider">음성 속도</label>
-    <input id="rateSlider" type="range" min="0.7" max="1.5" step="0.1" value="1.0">
-    <span id="rateValue">1.0x</span>
-  </div>
-
-  <button id="toggleBtn">통역 시작</button>
-  <p id="status">대기 중</p>
-  <p id="original">언어를 고르고 통역 시작을 눌러 보세요.</p>
-  <p id="translated"></p>
-
-  <div class="history-header">
-    <h2>대화 기록</h2>
-    <button id="clearHistoryBtn">지우기</button>
-  </div>
-  <div id="historyList"></div>
-
-  <script>
-    const WORKER_URL = '';
-
-    const fromLangSelect = document.getElementById('fromLangSelect');
-    const toLangSelect = document.getElementById('toLangSelect');
-    const swapBtn = document.getElementById('swapBtn');
-    const rateSlider = document.getElementById('rateSlider');
-    const rateValueEl = document.getElementById('rateValue');
-    const toggleBtn = document.getElementById('toggleBtn');
-    const statusEl = document.getElementById('status');
-    const originalEl = document.getElementById('original');
-    const translatedEl = document.getElementById('translated');
-    const historyListEl = document.getElementById('historyList');
-    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
-    recognition.interimResults = true;
-    recognition.continuous = true;
-
-    let isRunning = false;
-    let wakeLock = null; // 화면 꺼짐 방지 제어 변수
-
-    const STORAGE_KEY = 'translator_history';
-    const RATE_KEY = 'translator_speech_rate';
-    let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-
-    // 저장된 음성 속도 불러오기
-    const savedRate = localStorage.getItem(RATE_KEY);
-    if (savedRate) {
-      rateSlider.value = savedRate;
-      rateValueEl.textContent = `${Number(savedRate).toFixed(1)}x`;
-    }
-
-    rateSlider.addEventListener('input', () => {
-      const rate = Number(rateSlider.value).toFixed(1);
-      rateValueEl.textContent = `${rate}x`;
-      localStorage.setItem(RATE_KEY, rate
+      
