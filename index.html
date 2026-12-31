@@ -317,7 +317,6 @@
       cursor: not-allowed;
     }
 
-    /* 자주 쓰는 문장 */
     .section-title {
       font-size: 13px;
       font-weight: 700;
@@ -387,7 +386,6 @@
       cursor: pointer;
     }
 
-    /* 대화 기록 */
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -528,7 +526,7 @@
 
       <div class="controls-row">
         <div class="tone-box">
-          <label class="sub-label" for="toneSelect">말투·상황 (Gemini 연동 시)</label>
+          <label class="sub-label" for="toneSelect">말투·상황 (Gemini 연동)</label>
           <select id="toneSelect">
             <option value="정중한 존댓말">정중한 존댓말</option>
             <option value="자연스러운 일상 반말">일상 반말</option>
@@ -555,7 +553,6 @@
 
     <button id="toggleBtn">통역 시작</button>
 
-    <!-- 자주 쓰는 문장 (퀵 버튼) -->
     <div class="glass-card">
       <p class="section-title">자주 쓰는 문장 (누르면 번역 후 말하기)</p>
       <div id="phraseList" class="phrase-list"></div>
@@ -576,7 +573,7 @@
   </div>
 
   <script>
-    const WORKER_URL = '';
+    const WORKER_URL = 'https://empty-wind-bb43.jibs21th.workers.dev';
 
     const fromLangSelect = document.getElementById('fromLangSelect');
     const toLangSelect = document.getElementById('toLangSelect');
@@ -615,7 +612,7 @@
     }
 
     let isRunning = false;
-    let isSpeaking = false; // 에코 방지용 상태 변수
+    let isSpeaking = false;
     let wakeLock = null;
 
     const STORAGE_KEY = 'translator_history';
@@ -631,7 +628,6 @@
     );
     let isMuted = localStorage.getItem(MUTE_KEY) === 'true';
 
-    // 저장된 설정 복원
     const savedRate = localStorage.getItem(RATE_KEY);
     if (savedRate) {
       rateSlider.value = savedRate;
@@ -758,7 +754,7 @@
 
     if (recognition) {
       recognition.addEventListener('result', async (event) => {
-        if (isSpeaking) return; // 에코 차단: 말하는 중 들어온 소리는 무시
+        if (isSpeaking) return;
 
         const result = event.results[event.resultIndex];
         const text = result[0].transcript;
@@ -789,7 +785,7 @@
           toggleBtn.classList.remove('active');
           setStatus('마이크 권한을 허용해 주세요.', true);
         } else if (event.error === 'no-speech' || event.error === 'aborted') {
-          // 무음이나 에코 차단으로 멈춘 경우는 오류로 표시하지 않음
+          // 무시
         } else {
           setStatus(`오류: ${event.error}`, true);
         }
@@ -806,6 +802,11 @@
       if (fromCode === toCode) return text;
 
       if (WORKER_URL) {
+        const context = historyItems.slice(-3).map((item) => ({
+          original: item.original,
+          translated: item.translated,
+        }));
+
         const response = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -813,7 +814,8 @@
             text,
             fromCode,
             toCode,
-            tone: toneSelect.value
+            tone: toneSelect.value,
+            context,
           }),
         });
         const data = await response.json();
@@ -826,14 +828,12 @@
       }
     }
 
-    // 에코 차단 기능이 포함된 음성 출력
     function speakText(text, speakLang) {
       if (isMuted || !text) return;
 
       window.speechSynthesis.cancel();
       isSpeaking = true;
 
-      // 읽는 동안 마이크 잠시 중지
       if (recognition && isRunning) {
         try { recognition.stop(); } catch (err) {}
         setStatus('번역 음성 재생 중');
@@ -847,7 +847,6 @@
         isSpeaking = false;
         if (isRunning) {
           setStatus(`${getLangName(fromLangSelect)} 듣는 중`);
-          // 아주 짧은 여유(200ms) 후 마이크 재시작
           setTimeout(safeStartRecognition, 200);
         }
       };
@@ -857,7 +856,6 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // 자주 쓰는 문장 렌더링 & 추가/삭제
     function renderQuickPhrases() {
       phraseListEl.innerHTML = '';
       quickPhrases.forEach((phrase, index) => {
@@ -910,7 +908,6 @@
       if (e.key === 'Enter') addPhraseBtn.click();
     });
 
-    // 대화 기록 카드 (다시 듣기 + 복사 버튼 포함)
     function renderHistoryItem(entry) {
       const item = document.createElement('div');
       item.className = 'history-item';
@@ -973,7 +970,6 @@
       renderHistoryItem(entry);
     }
 
-    // 대화 기록 텍스트(.txt) 저장
     exportHistoryBtn.addEventListener('click', () => {
       if (historyItems.length === 0) {
         alert('저장할 대화 기록이 아직 없어요.');
